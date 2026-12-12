@@ -216,7 +216,10 @@ const GitHubDriver = {
 
   async _pushToGitHub(data) {
     const url = `${this._baseUrl}/repos/${this._repo}/contents/${this._path}`;
-    const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
+    const utf8 = unescape(encodeURIComponent(JSON.stringify(data, null, 2)));
+    const blocked = this._pushBlockReason(utf8.length);
+    if (blocked) throw new Error(blocked);   // flush() keeps it dirty + shows ⚠
+    const content = btoa(utf8);
     const body = {
       message: `css: sync ${new Date().toISOString().slice(0,10)}`,
       content,
