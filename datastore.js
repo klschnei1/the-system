@@ -107,14 +107,32 @@ const GitHubDriver = {
     }
   },
 
+  // ── WRITE GUARD (Dec 2026, after the Aug 2 wipe) ─────────────────────
+  // The rule: a push may only replace remote data this session has SEEN.
+  // On 2026-08-02 the remote was briefly unreachable with an empty cache;
+  // load() returned null, init fell back to DEFAULT_DATA, and the next save
+  // pushed defaults over 502 KB of real history. Two layers now:
+  //   1. _loadSource records how load() resolved. 'none' (remote unreached
+  //      AND no cache) means anything in memory is fabricated defaults —
+  //      pushes stay held for the whole session and the cache is flagged
+  //      unverified so the next launch can't re-push it as "newer".
+  //   2. A shrink check: a push that would cut a known-large remote to under
+  //      half its size is held. Catches any other path to the same wipe.
+  // Held pushes keep the data local and show ⚠ on the sync glyph.
+  UNVERIFIED_KEY: 'css_v3_cache_unverified',
+  _loadSource: null,        // 'remote' | 'absent' | 'cache' | 'none'
+  _remoteBytes: 0,          // size of the remote file as last seen/written
+
   async load() {
     try {
       const url = `${this._baseUrl}/repos/${this._repo}/contents/${this._path}`;
       const res = await fetch(url, { headers: this._headers() });
 
       if (res.status === 404) {
-        // File doesn't exist yet — start from cache or empty
+        // File doesn't exist yet — start from cache or empty. Creating it is
+        // safe: there is nothing remote to overwrite.
         console.warn('GitHubDriver: file not found on remote. Using local cache.');
+        this._loadSource = 'absent';
         return this._loadFromCache();
       }
 
@@ -122,6 +140,9 @@ const GitHubDriver = {
 
       const json = await res.json();
       this._sha = json.sha;
+      this._remoteBytes = json.size || 0;
+      this._loadSource = 'remote';
+      localStorage.removeItem(this.UNVERIFIED_KEY);
       localStorage.setItem(this.SHA_KEY, this._sha);
 
       const data = JSON.parse(decodeURIComponent(escape(atob(json.content.replace(/\n/g, '')))));
