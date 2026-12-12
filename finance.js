@@ -25,10 +25,12 @@ window.logTransaction = function(qid, xp) {
   };
 
   const isFirst = !todayLog[qid];
+  const pay = isFirst ? SleeveCore.payout(xp, null) : { total: xp, comebackBonus: 0 };
   if (isFirst) {
-    todayLog[qid] = { xp, entries: [], time: entry.time, source: 'manual' };
-    todayXpEarned += xp;
-    data.xp = (data.xp || 0) + xp;
+    todayLog[qid] = { xp: pay.total, entries: [], time: entry.time, source: 'manual' };
+    if (pay.comebackBonus) todayLog[qid].comebackBonus = pay.comebackBonus;
+    todayXpEarned += pay.total;
+    data.xp = (data.xp || 0) + pay.total;
   }
   todayLog[qid].entries.push(entry);
 

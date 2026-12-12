@@ -90,11 +90,14 @@ const SleeveCore = {
       // full amount (incl. any multiplier) is folded into dayLog.xp so undo
       // and reload see the truth (July 3 audit fix).
       const reward = (isFirst && writeDate === today) ? rollQuestReward(qid, xp) : null;
-      const totalXp = (reward && reward.type === 'xp_multiplier') ? xp * reward.multiplier : xp;
+      // Only the first workout of a day earns, so only it may draw the pool.
+      const pay = isFirst ? this.payout(xp, reward) : { total: xp, comebackBonus: 0 };
+      const totalXp = pay.total;
       const prevToday = todayXpEarned;
       if (isFirst) {
         dayLog = { xp: totalXp, workouts: [], time: new Date().toISOString(), source: extraData.source || 'manual' };
         if (reward && reward.roll !== undefined) dayLog.roll = reward.roll;
+        if (pay.comebackBonus) dayLog.comebackBonus = pay.comebackBonus;
         data.dailyLogs[writeDate][qid] = dayLog;
         data.xp = (data.xp || 0) + totalXp;
         if (writeDate === today) todayXpEarned += totalXp;
@@ -111,6 +114,7 @@ const SleeveCore = {
         ok: true, kind: 'workout',
         total: totalXp, prevToday, newToday: todayXpEarned,
         reward, writeDate, isFirst, domainKey,
+        comebackBonus: pay.comebackBonus,
         workoutCount: dayLog.workouts.length,
         allDoneDomain: false   // workout path never auto-collapsed
       };
@@ -122,10 +126,12 @@ const SleeveCore = {
     // reload now see the true total (fixes the July 3 audit's phantom-XP
     // leak).
     const reward = rollQuestReward(qid, xp);
-    const totalXp = (reward && reward.type === 'xp_multiplier') ? xp * reward.multiplier : xp;
+    const pay = this.payout(xp, reward);
+    const totalXp = pay.total;
 
     const logEntry = { xp: totalXp, note, time: new Date().toISOString(), source: 'manual', ...extraData };
     if (reward && reward.roll !== undefined) logEntry.roll = reward.roll;
+    if (pay.comebackBonus) logEntry.comebackBonus = pay.comebackBonus;
     const prevToday = todayXpEarned;
     todayXpEarned += totalXp;
     data.xp = (data.xp || 0) + totalXp;
@@ -137,6 +143,7 @@ const SleeveCore = {
       if (!data.dailyLogs[targetDate]) data.dailyLogs[targetDate] = {};
       data.dailyLogs[targetDate][qid] = logEntry;
       todayLog[qid] = { xp: totalXp, note: `logged to ${targetDate}`, time: logEntry.time, source: 'retro', retroDate: targetDate };
+      if (pay.comebackBonus) todayLog[qid].comebackBonus = pay.comebackBonus;
     } else {
       todayLog[qid] = logEntry;
       if (!data.dailyLogs[today]) data.dailyLogs[today] = {};
@@ -159,8 +166,58 @@ const SleeveCore = {
       ok: true, kind: 'quest',
       total: totalXp, prevToday, newToday: todayXpEarned,
       reward, writeDate: (targetDate && targetDate !== today) ? targetDate : today,
-      isFirst: true, domainKey, allDoneDomain
+      isFirst: true, domainKey, allDoneDomain,
+      comebackBonus: pay.comebackBonus
     };
+  },
+
+  // ── PAYOUT — the one place a log's XP is decided ─────────────────────
+  // Every logging path asks here what a log is worth: finishLog (both
+  // branches), intake accumulators (addAccumEntry) and finance
+  // (logTransaction). Today that is base × any reward-roll multiplier, plus
+  // the comeback bonus while its pool lasts. A new scoring rule — the
+  // reboot's modifier cards — goes in THIS function, and every log path in
+  // every sleeve gets it at once. Callers fold `total` into the entry's xp
+  // and keep `comebackBonus` on the entry so undo can refund it.
+  // Mutates data.comeback (draws the pool). → { total, comebackBonus }
+  payout(baseXp, reward) {
+    const data = this.state.data;
+    const rolled = (reward && reward.type === 'xp_multiplier') ? baseXp * reward.multiplier : baseXp;
+    let comebackBonus = 0;
+    const cb = data.comeback;
+    if (cb && cb.remaining > 0 && baseXp > 0) {
+      comebackBonus = Math.min(baseXp, cb.remaining);   // each log pays double its base
+      cb.remaining -= comebackBonus;
+      if (cb.remaining <= 0) delete data.comeback;
+    }
+    return { total: rolled + comebackBonus, comebackBonus };
+  },
+
+  // ── COMEBACK — a gap opens a bonus pool instead of a probation ───────
+  // Rested-XP shape: time away fills a pool, and the pool pays out only by
+  // logging (each log earns double its base until the pool is spent), so
+  // being away earns nothing by itself. Capped at maxDays of gap. A new gap
+  // while a pool is still open keeps whichever pool is larger; never stacks.
+  // Called by the day rollover (system.html runDayRollover). Replaces the
+  // re-entry protocol's floors-only hold (cold_harbor/reentry.md).
+  COMEBACK: { minGapDays: 3, xpPerDay: 20, maxDays: 14 },
+  openComeback(gapDays, today) {
+    const C = this.COMEBACK;
+    if (gapDays < C.minGapDays) return null;
+    const data = this.state.data;
+    const pool = Math.min(gapDays, C.maxDays) * C.xpPerDay;
+    const open = data.comeback && data.comeback.remaining > pool ? data.comeback.remaining : 0;
+    data.comeback = { startedOn: today, gapDays, pool: Math.max(pool, open), remaining: Math.max(pool, open) };
+    return data.comeback;
+  },
+
+  // Undo of a log that drew from the pool puts the draw back (reopening the
+  // pool if that draw had emptied it).
+  refundComeback(amount) {
+    if (!(amount > 0)) return;
+    const data = this.state.data;
+    if (data.comeback) data.comeback.remaining += amount;
+    else data.comeback = { startedOn: getTodayStr(), gapDays: 0, pool: amount, remaining: amount };
   }
 };
 

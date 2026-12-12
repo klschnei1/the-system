@@ -173,7 +173,6 @@
   .quest-card .btn:active { transform: scale(0.96); }
   .quest-card.completed { opacity: 0.4; }
   .quest-card.completed .quest-name { text-decoration: line-through; }
-  .quest-card.reach-deferred { opacity: 0.45; }
   .quest-header {
     display: flex; align-items: center; padding: 10px 12px; gap: 10px;
     cursor: pointer;
@@ -1544,7 +1543,7 @@ function getTodayStr() {
 // or yesterday's todayLog gets filed under today's key.
 let _activeDayKey = null;
 
-// Streak / re-entry / miss detection when the stored lastDate is behind
+// Streak / comeback / miss detection when the stored lastDate is behind
 // today. Idempotent: the lastDate guard makes repeat calls no-ops.
 function runDayRollover() {
   const today = getTodayStr();
@@ -1567,26 +1566,19 @@ function runDayRollover() {
     data.streak = 0;
   }
 
-  // ── Re-entry protocol: a regulator must handle dormancy ──
-  // Gap ≥ 7 days enters re-entry: floors only, reach quests dimmed,
-  // graduates after 3 consecutive logged days. A missed day resets the hold.
+  // ── Comeback: a gap opens a bonus pool, never a probation ──
+  // Dec 2026: replaced the re-entry protocol (floors-only hold, dimmed reach
+  // quests), which read as punishment for coming back. Now every gap of
+  // 3+ days opens a pool that pays double on each log until spent
+  // (SleeveCore.openComeback / payout; cold_harbor/reentry.md).
   const gapDays = Math.round((new Date(today + 'T12:00:00') - new Date(data.lastDate + 'T12:00:00')) / 86400000);
-  if (gapDays >= 7) {
-    data.reentry = { startedOn: today, gapDays: gapDays, daysHeld: 0 };
-    const tx = buildReentryTransmission(gapDays, today);
+  delete data.reentry;   // retired protocol: drop any leftover hold
+  const comeback = SleeveCore.openComeback(gapDays, today);
+  if (comeback) {
+    const tx = buildComebackTransmission(gapDays, comeback.pool, today);
     data.lastTransmission = tx;
     if (!data.transmissionLog) data.transmissionLog = [];
     data.transmissionLog.push(tx);
-  } else if (data.reentry) {
-    data.reentry.daysHeld = yLoggedCount > 0 ? (data.reentry.daysHeld || 0) + 1 : 0;
-    if (data.reentry.daysHeld >= 3) {
-      delete data.reentry;
-      const tx = { date: today, archetype: 'The System',
-        body: 'Three days held. Re-entry complete — the full system is open again. The gap is history now, not weather.' };
-      data.lastTransmission = tx;
-      if (!data.transmissionLog) data.transmissionLog = [];
-      data.transmissionLog.push(tx);
-    }
   }
 
   // ── Miss detection: which quests were missed yesterday? ──
@@ -1715,8 +1707,8 @@ function renderHeader() {
   document.getElementById('xpDisplay').textContent = xp.toLocaleString() + ' XP';
   document.getElementById('todayXp').textContent = '+' + todayXpEarned + ' today';
   document.getElementById('xpBar').style.width = prog + '%';
-  document.getElementById('streakPill').textContent = data.reentry
-    ? '◈ re-entry · ' + (data.reentry.daysHeld || 0) + '/3 held'
+  document.getElementById('streakPill').textContent = data.comeback
+    ? '◈ comeback · ' + data.comeback.remaining + ' XP banked'
     : '◈ ' + (data.streak||0) + '-day streak';
   document.getElementById('coherenceLabel').textContent = getSignalLabel(coherence);
 
@@ -1756,16 +1748,24 @@ window.updateSyncGlyph = function(state, error) {
   if (state === 'synced') window._syncFailNotified = false;
 };
 
-// ── RE-ENTRY TRANSMISSION ─────────────────────────────────────────────
+// ── COMEBACK TRANSMISSION ─────────────────────────────────────────────
 // Local bank, deterministic by gap length. No API call — this must fire
 // reliably on the exact day you come back.
-function buildReentryTransmission(gapDays, today) {
+function buildComebackTransmission(gapDays, pool, today) {
   const bank = [
-    gapDays + ' days of silence. The system held state — nothing was lost, nothing decayed past recovery. Streaks were always the cheapest currency here; the expensive thing is what you do in the next hour. Floors only. Hold three days and the full system reopens.',
-    'Signal reacquired after ' + gapDays + ' days. The gap is data, not debt — no autopsy required. Reach quests are dimmed until you hold three days of floors. Start small. Start anywhere. Start.',
-    gapDays + ' days dark. Most systems die exactly here: you come back, see the zeroed counters, and close the tab. You’re still reading. Floors only for three days. That’s the whole assignment.'
+    gapDays + ' days off the grid. The system didn’t sulk — it saved up. A ' + pool + ' XP comeback pool is open: every log pays double until it runs dry. Nothing to make up. Just come collect.',
+    'Signal reacquired after ' + gapDays + ' days. While you were out living a life this app wasn’t watching, ' + pool + ' XP of rest accrued. It pays out one log at a time, double rate, no conditions. The smallest log counts.',
+    gapDays + ' days dark. Most apps greet a return with a zeroed streak and a guilt trip. This one has ' + pool + ' bonus XP with your name on it, paid double on every log until it’s gone. Welcome back.'
   ];
-  return { date: today, archetype: 'The System', body: bank[gapDays % bank.length], reentry: true };
+  return { date: today, archetype: 'The System', body: bank[gapDays % bank.length], comeback: true };
+}
+
+// The comeback draw rides its own line under the log moment's ghost.
+function announceComeback(bonus) {
+  if (!(bonus > 0)) return;
+  const left = data.comeback ? data.comeback.remaining : 0;
+  setTimeout(() => notify('◈ Comeback +' + bonus + ' XP · ' +
+    (left ? left + ' left in the pool' : 'pool spent — welcome back'), 3500), 900);
 }
 
 // ── DISPATCH BANNER ───────────────────────────────────────────────────
@@ -1808,8 +1808,7 @@ function renderFocusQuests() {
   // until the engine is rebuilt (it would otherwise resurface an April nudge).
   el.style.display = 'none'; return;
   const quests = data.currentWeekQuests;
-  // During re-entry the week-focus list is stale context — floors are the only assignment
-  if (data.reentry || !quests || !quests.length) { el.style.display = 'none'; return; }
+  if (!quests || !quests.length) { el.style.display = 'none'; return; }
   el.style.display = 'block';
   el.innerHTML = '<div class="focus-quests-label">Focus // This Week</div>' +
     '<ul>' + quests.map(q => '<li>' + q + '</li>').join('') + '</ul>';
@@ -1829,18 +1828,12 @@ function buildQuestCard(qid, quest, domain, options = {}) {
     ? `<span style="font-size:9px;color:var(--text3);margin-left:6px;font-style:italic">← yesterday</span>`
     : '';
 
-  // Re-entry: undone reach quests are de-emphasized, not disabled
-  const deferred = !!data.reentry && quest.role === 'reach' && !done;
-  const deferredBadge = deferred
-    ? `<span style="font-size:9px;color:var(--text3);margin-left:6px;font-style:italic">optional during re-entry</span>`
-    : '';
-
   const card = document.createElement('div');
-  card.className = 'quest-card' + (done && !isAccum && !isStrong ? ' completed' : '') + (deferred ? ' reach-deferred' : '');
+  card.className = 'quest-card' + (done && !isAccum && !isStrong ? ' completed' : '');
   card.innerHTML = `
     <div class="quest-header" onclick="toggleQuestLog('${qid}')">
       <div class="domain-pip" style="background:${domain.color}"></div>
-      <div class="quest-name">${quest.name}${retroBadge}${deferredBadge}</div>
+      <div class="quest-name">${quest.name}${retroBadge}</div>
       ${isAccum && accumSummary
         ? `<div style="font-size:11px;color:var(--accent);margin-left:auto;margin-right:8px;letter-spacing:0.5px">${accumSummary}</div>`
         : `<span class="quest-tier tier-${quest.tier}">${quest.tier}</span>
@@ -1890,8 +1883,7 @@ function renderQuestsOverview() {
     if (domainGate(domainKey) !== 'open') return;
 
     const questIds = Object.keys(domain.quests);
-    // During re-entry the day's target is floors only — reach quests don't count against completion
-    const countedIds = data.reentry ? questIds.filter(qid => domain.quests[qid].role !== 'reach') : questIds;
+    const countedIds = questIds;
     const completedCount = countedIds.filter(qid => !!todayLog[qid]).length;
     totalCompleted += questIds.filter(qid => !!todayLog[qid]).length;
     const allDone = countedIds.length > 0 && completedCount === countedIds.length;
@@ -2472,11 +2464,13 @@ function addAccumEntry(qid, values, note, extra) {
   // The roll decides the payout; multiplier totals fold into the entry's xp.
   const isFirst = !todayLog[qid];
   const reward = isFirst ? rollQuestReward(qid, quest.xp) : null;
-  const totalXp = (reward && reward.type === 'xp_multiplier') ? quest.xp * reward.multiplier : quest.xp;
+  const pay = isFirst ? SleeveCore.payout(quest.xp, reward) : { total: quest.xp, comebackBonus: 0 };
+  const totalXp = pay.total;
   const prevToday = todayXpEarned;
   if (isFirst) {
     todayLog[qid] = { xp: totalXp, entries: [], time: entry.time, source: 'manual' };
     if (reward && reward.roll !== undefined) todayLog[qid].roll = reward.roll;
+    if (pay.comebackBonus) todayLog[qid].comebackBonus = pay.comebackBonus;
     todayXpEarned += totalXp;
     data.xp = (data.xp || 0) + totalXp;
   }
@@ -2504,6 +2498,7 @@ function addAccumEntry(qid, values, note, extra) {
   renderQuests();
   renderHeader();
 
+  announceComeback(pay.comebackBonus);
   if (isFirst && window.juice) {
     juice.playLogMoment({ qid, reward, total: totalXp, prevToday, newToday: todayXpEarned });
   } else if (isFirst) {
@@ -2626,6 +2621,7 @@ function finishLogQuest(qid, xp, quest, domainKey, note, extraData, targetDate) 
 
   renderQuests();
   renderHeader();
+  announceComeback(r.comebackBonus);
 
   // Sigil flash — repointed July 3 (the old #domain-quests-<dk> selector
   // matched nothing since the domain-page refactor; the flash was dead juice).
@@ -2748,10 +2744,11 @@ function unlogQuest(qid) {
     // That was the only entry — fall through: reverse XP + clear the day log.
   }
 
-  // Reverse XP
+  // Reverse XP (and hand any comeback draw back to the pool)
   const xpLost = entry.xp || 0;
   todayXpEarned = Math.max(0, todayXpEarned - xpLost);
   data.xp = Math.max(0, (data.xp || 0) - xpLost);
+  SleeveCore.refundComeback(entry.comebackBonus);
 
   // Remove from todayLog and dailyLogs
   delete todayLog[qid];
@@ -3407,7 +3404,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.body.classList.add('arcade-mode');
   }
 
-  // Day rollover (streak / re-entry / miss detection). todayLog was already
+  // Day rollover (streak / comeback / miss detection). todayLog was already
   // loaded for the current key by initDataStore, so anchor the day and run.
   _activeDayKey = getTodayStr();
   runDayRollover();
