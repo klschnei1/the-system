@@ -1448,7 +1448,10 @@ async function initDataStore() {
     // before iOS suspended the PWA), remote-wins would roll XP backwards while
     // todayLog still shows the quests done. Keep the newer local state and
     // re-push it. lastUpdated is stamped by saveData() on every write.
-    if (remote && localCache &&
+    // A cache written while the remote was never read (datastore.js WRITE
+    // GUARD) is fabricated defaults, not newer truth — it never wins here.
+    const cacheUnverified = localStorage.getItem(GitHubDriver.UNVERIFIED_KEY) === '1';
+    if (remote && localCache && !cacheUnverified &&
         (localCache.lastUpdated || 0) > (remote.lastUpdated || 0)) {
       console.warn('DataStore: local cache newer than remote — keeping local, re-pushing.');
       remote = localCache;
