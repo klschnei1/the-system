@@ -153,13 +153,27 @@ const GitHubDriver = {
 
     } catch (e) {
       console.warn('GitHubDriver: load failed, falling back to cache.', e.message);
-      return this._loadFromCache();
+      const cached = this._loadFromCache();
+      this._loadSource = cached ? 'cache' : 'none';
+      return cached;
     }
+  },
+
+  // Why a push is held, or null when it may go. See WRITE GUARD above.
+  _pushBlockReason(payloadBytes) {
+    if (this._loadSource === 'none') {
+      return 'remote never read this session — holding logs locally';
+    }
+    if (this._remoteBytes > 20000 && payloadBytes < this._remoteBytes * 0.5) {
+      return `push would shrink the vault ${this._remoteBytes}→${payloadBytes} bytes — held`;
+    }
+    return null;
   },
 
   async save(data) {
     // Write to localStorage immediately — UI is always fast
     localStorage.setItem(this.CACHE_KEY, JSON.stringify(data));
+    if (this._loadSource === 'none') localStorage.setItem(this.UNVERIFIED_KEY, '1');
     this._cache = data;
 
     // The push always sends whatever was saved LAST, not the data captured
