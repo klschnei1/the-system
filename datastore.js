@@ -240,6 +240,11 @@ const GitHubDriver = {
       if (fresh.ok) {
         const fj = await fresh.json();
         this._sha = fj.sha;
+        // First real look at the remote this session (load came from cache):
+        // learn its size and re-run the shrink check before overwriting it.
+        this._remoteBytes = Math.max(this._remoteBytes, fj.size || 0);
+        const late = this._pushBlockReason(utf8.length);
+        if (late) throw new Error(late);
         localStorage.setItem(this.SHA_KEY, this._sha);
         res = await fetch(url, {
           method: 'PUT',
