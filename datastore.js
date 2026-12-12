@@ -256,6 +256,7 @@ const GitHubDriver = {
 
     const json = await res.json();
     this._sha = json.content.sha;
+    this._remoteBytes = json.content.size || utf8.length;   // the vault grows; the guard follows it
     localStorage.setItem(this.SHA_KEY, this._sha);
   },
 
