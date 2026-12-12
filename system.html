@@ -1440,6 +1440,10 @@ async function initDataStore() {
     // remote content, and we need it to reconcile.
     let localCache = null;
     try { const raw = localStorage.getItem('css_v3_data'); localCache = raw ? JSON.parse(raw) : null; } catch (e) {}
+    // Read BEFORE load(): a successful remote read clears the flag.
+    // A cache written while the remote was never read (datastore.js WRITE
+    // GUARD) is fabricated defaults, not newer truth — it never wins below.
+    const cacheUnverified = localStorage.getItem(GitHubDriver.UNVERIFIED_KEY) === '1';
 
     await DataStore.use(GitHubDriver).init();
     let remote = await DataStore.load();
@@ -1448,9 +1452,6 @@ async function initDataStore() {
     // before iOS suspended the PWA), remote-wins would roll XP backwards while
     // todayLog still shows the quests done. Keep the newer local state and
     // re-push it. lastUpdated is stamped by saveData() on every write.
-    // A cache written while the remote was never read (datastore.js WRITE
-    // GUARD) is fabricated defaults, not newer truth — it never wins here.
-    const cacheUnverified = localStorage.getItem(GitHubDriver.UNVERIFIED_KEY) === '1';
     if (remote && localCache && !cacheUnverified &&
         (localCache.lastUpdated || 0) > (remote.lastUpdated || 0)) {
       console.warn('DataStore: local cache newer than remote — keeping local, re-pushing.');

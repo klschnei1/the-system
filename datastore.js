@@ -154,7 +154,10 @@ const GitHubDriver = {
     } catch (e) {
       console.warn('GitHubDriver: load failed, falling back to cache.', e.message);
       const cached = this._loadFromCache();
-      this._loadSource = cached ? 'cache' : 'none';
+      // A cache flagged unverified is the fabricated-defaults case from an
+      // earlier offline launch: it holds pushes exactly like no cache at all.
+      const unverified = localStorage.getItem(this.UNVERIFIED_KEY) === '1';
+      this._loadSource = (cached && !unverified) ? 'cache' : 'none';
       return cached;
     }
   },
