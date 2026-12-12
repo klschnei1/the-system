@@ -66,8 +66,9 @@ window.logTransaction = function(qid, xp) {
   if (noteEl) noteEl.value = '';
 
   const sign = direction === 'in' ? '+' : '-';
-  const label = isFirst ? `Logged. +${xp} XP.` : `Added.`;
+  const label = isFirst ? `Logged. +${pay.total} XP.` : `Added.`;
   notify(`${label} ${sign}$${amount.toFixed(2)}${note ? ' — ' + note : ''}`);
+  if (typeof announceComeback === 'function') announceComeback(pay.comebackBonus);
 
   // Finance XP counts toward seals too (reveal/coin-drop juice is Tier 2).
   if (typeof checkSeals === 'function') checkSeals();
