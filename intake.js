@@ -47,10 +47,18 @@
     };
   }
 
+  // Seed layer (Dec 2026): data.foodLibrary holds foods learned BEFORE the
+  // current dailyLogs — the 68 foods/drinks rescued from the pre-wipe
+  // archive. Same shape as the bank, so it is simply the bank's starting
+  // state; logs then refine on top of it exactly as before (latest values
+  // win, counts add). A future "campaign" reset can fold its bank into the
+  // library the same way, so the food memory survives any fresh start.
   function ensureBank() {
     if (bank) return bank;
     bank = {};
-    BANK_QUESTS.forEach(q => { bank[q] = {}; });
+    BANK_QUESTS.forEach(q => {
+      bank[q] = JSON.parse(JSON.stringify(data.foodLibrary?.[q] || {}));
+    });
     Object.keys(data.dailyLogs || {}).sort().forEach(day => {
       BANK_QUESTS.forEach(qid => {
         (data.dailyLogs[day]?.[qid]?.entries || []).forEach(e => learnEntry(qid, e));
