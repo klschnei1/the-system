@@ -464,7 +464,17 @@
         if (nk === key) { target = e; targetDay = day; }   // keep last = most recent
       });
     });
-    if (!target) return false;
+    if (!target) {
+      // Known only from the seed library (never logged since): edit it there.
+      const lib = data.foodLibrary?.g2?.[key];
+      if (!lib) return false;
+      ['calories', 'protein', 'carbs', 'fat'].forEach(f => {
+        if (vals[f] !== undefined && vals[f] !== null && vals[f] !== '') {
+          lib.values[f] = Math.round(parseFloat(vals[f]));
+        }
+      });
+      return true;
+    }
     const servings = target.servings > 0 ? target.servings : 1;
     ['calories', 'protein', 'carbs', 'fat'].forEach(f => {
       if (vals[f] !== undefined && vals[f] !== null && vals[f] !== '') {
