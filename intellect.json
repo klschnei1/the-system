@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T10:50:41-05:00",
+  "generatedAt": "2026-12-14T10:50:56-05:00",
   "source": "LOCKED (Google Drive)",
   "deadline": {
     "label": "Dissertation to committee",
@@ -79,6 +79,13 @@
     ]
   },
   "ledger": [
+    {
+      "id": "commit:8c711c349d5a",
+      "kind": "commit",
+      "xp": 16,
+      "label": "Close out the degree: travel row marked, ROADMAP cut to the papers",
+      "date": "2026-12-14"
+    },
     {
       "id": "commit:58cc91685e8c",
       "kind": "commit",
