@@ -322,6 +322,10 @@
     font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: var(--text2);
   }
   .sealed-sub { position: relative; margin-top: 6px; font-size: 11px; color: var(--text3); }
+  /* Signal tab sealed (Dec 2026): its machinery stays in the page, hidden,
+     until the tab is rebuilt or dropped. Only the seal shows. */
+  #view-transmit.sealed > :not(.sealed-page) { display: none !important; }
+  #view-transmit:not(.sealed) > .sealed-page { display: none; }
   .domain-page-quests { margin-top: 8px; }
   .domain-page-quests .quest-card { }
   .domain-page-quests .quest-log-area { display: block; }
@@ -645,6 +649,9 @@
   .quests-container.collapsed { max-height: 0; }
 
   /* ── DISPATCH BANNER ── */
+  /* Sits outside the views since Dec 2026 (shows on every tab): match the
+     view column so it lines up with the content below it. */
+  #dispatchBanner { box-sizing: border-box; width: calc(100% - 32px); max-width: 568px; margin: 16px auto 0; }
   .dispatch-banner {
     margin-bottom: 14px; padding: 10px 14px;
     border-left: 2px solid var(--accent); background: rgba(201,168,76,0.04);
@@ -706,32 +713,9 @@
   }
   .classify-btn-row { display: flex; gap: 10px; margin-top: 20px; }
 
-  /* ── FOCUS QUESTS (check-in nudge output) ── */
-  .focus-quests {
-    margin-bottom: 14px; padding: 8px 14px;
-    border-left: 2px solid var(--gold); background: rgba(201,168,76,0.04);
-    font-size: 11px; line-height: 1.6; color: var(--text2);
-  }
-  .focus-quests-label {
-    font-size: 8px; letter-spacing: 3px; text-transform: uppercase;
-    color: var(--gold); margin-bottom: 4px; opacity: 0.7;
-  }
-  .focus-quests ul { list-style: none; padding: 0; }
-  .focus-quests li { padding: 2px 0; }
-  .focus-quests li::before { content: '▸ '; color: var(--gold); opacity: 0.5; }
-
-  /* ── FOCUS TOGGLE ── */
+  /* ── DAILY TALLY ── */
   .tally-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
   .daily-xp-tally { flex: 1; margin-bottom: 0 !important; }
-  .btn-focus {
-    padding: 5px 10px; font-family: inherit; font-size: 9px;
-    letter-spacing: 2px; border: 1px solid var(--border);
-    background: transparent; color: var(--text2); border-radius: 3px;
-    cursor: pointer; text-transform: uppercase; white-space: nowrap;
-    transition: all 0.2s;
-  }
-  .btn-focus:hover { border-color: var(--text2); color: var(--text); }
-  .btn-focus.active { color: var(--gold); border-color: var(--gold); }
 
   /* ── SIGNAL LOADING ── */
   .signal-loading {
@@ -740,63 +724,6 @@
     animation: pulse 1.5s ease-in-out infinite;
   }
   @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
-
-  /* ── COMMUNION MODAL ── */
-  .communion-overlay {
-    display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95);
-    z-index:9000; flex-direction:column; padding:0;
-  }
-  .communion-overlay.open { display:flex; }
-  .communion-header {
-    padding:16px 20px 12px; border-bottom:1px solid var(--border);
-    font-size:10px; letter-spacing:4px; color:var(--accent);
-    text-transform:uppercase; display:flex; justify-content:space-between; align-items:center;
-  }
-  .communion-thread {
-    flex:1; overflow-y:auto; padding:16px 20px; display:flex;
-    flex-direction:column; gap:14px;
-  }
-  .communion-msg {
-    max-width:88%; line-height:1.7; font-size:12px;
-    padding:10px 14px; border-radius:4px;
-  }
-  .communion-msg.sensei {
-    align-self:flex-start; background:var(--bg2);
-    border-left:3px solid var(--accent); color:var(--text);
-  }
-  .communion-msg.user {
-    align-self:flex-end; background:var(--bg3);
-    border-right:3px solid var(--gold); color:var(--text);
-  }
-  .communion-msg.system-note {
-    align-self:center; color:var(--text3); font-size:10px;
-    letter-spacing:1px; text-align:center; background:none; padding:6px;
-  }
-  .communion-input-row {
-    padding:12px 20px; border-top:1px solid var(--border);
-    display:flex; gap:8px;
-  }
-  .communion-input-row textarea {
-    flex:1; background:var(--bg3); border:1px solid var(--border);
-    color:var(--text); font-family:inherit; font-size:12px;
-    padding:10px 12px; border-radius:3px; outline:none; resize:none;
-    min-height:44px; max-height:120px;
-  }
-  .communion-input-row button {
-    background:var(--accent); color:#000; border:none;
-    padding:0 20px; font-family:inherit; font-size:10px;
-    letter-spacing:3px; text-transform:uppercase; cursor:pointer;
-    border-radius:3px; white-space:nowrap;
-  }
-  .communion-input-row button:disabled { opacity:0.4; cursor:default; }
-  .communion-typing { color:var(--text3); font-size:10px; padding:0 20px 8px; min-height:18px; }
-  .communion-banner {
-    margin:8px 16px; padding:12px 16px; background:var(--bg2);
-    border:var(--border-width) var(--border-style) var(--accent); border-radius:var(--border-radius); cursor:pointer;
-    text-align:center; font-size:11px; color:var(--accent);
-    letter-spacing:2px; text-transform:uppercase;
-  }
-  .communion-banner:hover { background:var(--bg3); }
 
   /* ── SIGILS ── */
   .domain-sigil {
@@ -1155,14 +1082,17 @@
   <button class="tab" onclick="switchTab('transmit')">Signal</button>
 </div>
 
+<!-- Transmissions (welcome-back, rollover messages) show above every tab.
+     Lived inside the Signal view until Dec 2026, so nobody saw them unless
+     they opened Signal. -->
+<div id="dispatchBanner" class="dispatch-banner" style="display:none"></div>
+
 <!-- VIEW: QUESTS -->
 <div class="view active" id="view-quests">
   <div class="tally-row">
     <div class="daily-xp-tally" id="dailyTally">Today: 0 XP earned — 0 quests complete</div>
-    <button class="btn-focus" id="focusBtn" onclick="toggleFocusMode()">◎ Focus</button>
   </div>
   <div id="questList"></div>
-  <div id="focusQuests" class="focus-quests" style="display:none"></div>
 </div>
 
 <!-- VIEW: TREE -->
@@ -1277,8 +1207,13 @@
 </div>
 
 <!-- VIEW: TRANSMISSIONS -->
-<div class="view" id="view-transmit">
-  <div id="dispatchBanner" class="dispatch-banner" style="display:none"></div>
+<div class="view sealed" id="view-transmit">
+  <div class="sealed-page" id="signalSeal" onclick="this.classList.remove('lock-shake');void this.offsetWidth;this.classList.add('lock-shake')">
+    <div class="sealed-name" style="color:var(--accent)">Signal</div>
+    <div id="signalSealChain"></div>
+    <div class="sealed-tag">Sealed</div>
+    <div class="sealed-sub">This channel is being rebuilt. It opens again when it has something real to tell you.</div>
+  </div>
   <div class="section-label">Signal // System Transmissions</div>
   <div class="system-voice" id="systemVoice"></div>
   <div id="transmitList"></div>
@@ -1348,74 +1283,8 @@ const DEFAULT_DATA = {"_meta":{"system":"Cybernetic Self System v3.0 // Pantheon
 // bare reference below still reads and writes through the core unchanged.
 // Do not re-declare them here; a `let` would shadow the core's copy and the
 // two would silently diverge.
-let collapsedDomains = new Set();
-let focusMode = false;
-let preFocusCollapseState = null;
 let currentDomain = null;
 let domainPageSource = 'quests';
-
-// ── COLLAPSE HELPERS ──────────────────────────────────────────────────
-function getDefaultExpandedDomain() {
-  const seed = getDailySeed();
-  const weights = data.domainWeights || {};
-  const domains = Object.keys(data.questDefinitions || {});
-  // Build weighted pool (weight * 10 entries each)
-  const pool = [];
-  domains.forEach(dk => {
-    const w = Math.round((weights[dk] || 1.0) * 10);
-    for (let i = 0; i < w; i++) pool.push(dk);
-  });
-  return pool.length ? pool[seed % pool.length] : (domains[0] || 'hod');
-}
-
-function initCollapseState() {
-  const stored = localStorage.getItem('css_collapsed_v1');
-  if (stored !== null) {
-    collapsedDomains = new Set(JSON.parse(stored));
-    return;
-  }
-  // First load: collapse everything except the weighted daily domain
-  const defaultExpanded = getDefaultExpandedDomain();
-  collapsedDomains = new Set(
-    Object.keys(data.questDefinitions || {}).filter(d => d !== defaultExpanded)
-  );
-  saveCollapseState();
-}
-
-function saveCollapseState() {
-  localStorage.setItem('css_collapsed_v1', JSON.stringify([...collapsedDomains]));
-}
-
-function toggleDomainCollapse(domainKey) {
-  if (collapsedDomains.has(domainKey)) {
-    collapsedDomains.delete(domainKey);
-  } else {
-    collapsedDomains.add(domainKey);
-  }
-  saveCollapseState();
-  renderQuests();
-}
-
-function toggleFocusMode() {
-  focusMode = !focusMode;
-  if (focusMode) {
-    preFocusCollapseState = new Set(collapsedDomains);
-    // Collapse domains with no remaining incomplete high-tier quests
-    Object.keys(data.questDefinitions || {}).forEach(dk => {
-      const domain = data.questDefinitions[dk];
-      const hasIncompleteHigh = Object.entries(domain.quests)
-        .some(([qid, q]) => !todayLog[qid] && q.tier === 'high');
-      if (!hasIncompleteHigh) collapsedDomains.add(dk);
-      else collapsedDomains.delete(dk);
-    });
-  } else {
-    if (preFocusCollapseState) {
-      collapsedDomains = preFocusCollapseState;
-      preFocusCollapseState = null;
-    }
-  }
-  renderQuests();
-}
 
 async function initDataStore() {
   // Load credentials from config.json if present (survives localStorage wipes)
@@ -1494,21 +1363,6 @@ async function initDataStore() {
   todayLog = todaySaved ? JSON.parse(todaySaved) : {};
   todayXpEarned = Object.values(todayLog).reduce((s, v) => s + (v.xp || 0), 0);
   return true;
-}
-
-// ── WEEK HELPERS ──────────────────────────────────────────────────────
-function getWeekKey() {
-  const now = new Date();
-  const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-  const dayNum = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-  return d.getUTCFullYear() + '-W' + String(weekNo).padStart(2,'0');
-}
-
-function getWeeklyCompletionCount(qid) {
-  return data.weeklyCompletions?.[getWeekKey()]?.[qid] || 0;
 }
 
 function saveData() {
@@ -1801,18 +1655,6 @@ function renderDispatchBanner() {
 }
 
 // ── FOCUS QUESTS (check-in nudge output) ────────────────────────────
-function renderFocusQuests() {
-  const el = document.getElementById('focusQuests');
-  // Check-in engine retired June 16 — but remote CSS_DATA.json still carries a
-  // stale currentWeekQuests entry, so this surface must stay hard-disabled
-  // until the engine is rebuilt (it would otherwise resurface an April nudge).
-  el.style.display = 'none'; return;
-  const quests = data.currentWeekQuests;
-  if (!quests || !quests.length) { el.style.display = 'none'; return; }
-  el.style.display = 'block';
-  el.innerHTML = '<div class="focus-quests-label">Focus // This Week</div>' +
-    '<ul>' + quests.map(q => '<li>' + q + '</li>').join('') + '</ul>';
-}
 
 // ── QUEST CARD BUILDER (shared by overview and domain page) ──────────
 function buildQuestCard(qid, quest, domain, options = {}) {
@@ -2248,7 +2090,7 @@ function buildTeaserCard(dk, domain) {
       <div style="width:${p.pct}%;height:100%;background:${domain.color};transition:width 0.6s ease"></div>
     </div>
     <div class="teaser-tag">${p.earned} / ${p.cost} XP forged</div>`
-    : `<div class="teaser-tag">Sealed · keep going to break it</div>`;
+    : `<div class="teaser-tag">Sealed · not forged yet</div>`;
   card.innerHTML = `
     <div class="teaser-name" style="color:${domain.color}">${domain.name}</div>
     ${buildSealedChainSvg()}
@@ -2645,15 +2487,6 @@ function finishLogQuest(qid, xp, quest, domainKey, note, extraData, targetDate) 
     }
     checkSeals();
     return;
-  }
-
-  // Auto-collapse the domain once the core reports every quest in it done.
-  if (r.allDoneDomain && domainKey && !collapsedDomains.has(domainKey)) {
-    setTimeout(() => {
-      collapsedDomains.add(domainKey);
-      saveCollapseState();
-      renderQuests();
-    }, 800);
   }
 
   // Tier-1 log moment: reveal settles → ghost carries revealed amount →
@@ -3151,7 +2984,11 @@ function switchTab(id) {
   });
   if (id === 'quests') { renderQuestsOverview(); }
   if (id === 'tree') { renderTree(); }
-  if (id === 'transmit') { renderTransmissions(); }
+  if (id === 'transmit') {
+    const chain = document.getElementById('signalSealChain');
+    if (chain && !chain.innerHTML) chain.innerHTML = buildSealedChainSvg();
+    if (!document.getElementById('view-transmit').classList.contains('sealed')) renderTransmissions();
+  }
 }
 
 function openDomainPage(domainKey, source) {
@@ -3241,34 +3078,6 @@ function closeWorkshop() {
 
 // ── WEEKLY RHYTHM ────────────────────────────────────────────────────
 
-function isSunday() { return new Date().getDay() === 0; }
-
-function selectCommunionSensei(week) {
-  const domainActivity = {};
-  Object.entries(week.domains).forEach(([dk, d]) => { domainActivity[dk] = d.daysActive; });
-
-  // Leviathan — low overall engagement
-  const totalActive = Object.values(domainActivity).reduce((s, v) => s + v, 0);
-  if (totalActive < 5) return 'leviathan';
-
-  // Asclepius — body domains dominant or absent
-  const bodyScore = (domainActivity.geburah || 0) + (domainActivity.yesod || 0);
-  if (bodyScore === 0 || bodyScore >= 8) return 'asclepius';
-
-  // Hermes — Hod strongest or weakest
-  if (domainActivity.hod === 0 || domainActivity.hod >= 5) return 'hermes';
-
-  // Gojo — high coherence
-  const activeCount = Object.values(domainActivity).filter(v => v >= 3).length;
-  if (activeCount >= 5) return 'gojo';
-
-  // Sapolsky — erratic pattern (many domains at 1-2 days)
-  const scattered = Object.values(domainActivity).filter(v => v >= 1 && v <= 2).length;
-  if (scattered >= 4) return 'sapolsky';
-
-  // Hekate — default / transitional
-  return 'hekate';
-}
 
 
 const fromArcade = new URLSearchParams(window.location.search).get('from') === 'arcade';
@@ -3421,15 +3230,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('pageshow', (e) => { if (e.persisted) ensureToday(); });
   window.addEventListener('pagehide', () => { DataStore.flush(); });
 
-  // Init collapse state (requires questDefinitions to be loaded)
-  initCollapseState();
-
   // Signal key status
   updateSignalKeyStatus();
 
   renderHeader();
   renderDispatchBanner();
-  renderFocusQuests();
   renderQuests();
 
   // Deep-link: open domain page if URL hash matches a domain key (e.g. arcade sleeve → #geburah)

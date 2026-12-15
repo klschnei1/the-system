@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T10:50:56-05:00",
+  "generatedAt": "2026-12-15T15:23:48-05:00",
   "source": "LOCKED (Google Drive)",
   "deadline": {
     "label": "Dissertation to committee",
@@ -54,7 +54,7 @@
   ],
   "lab": {
     "lastEntryDate": "2026-11-09",
-    "daysSinceLastEntry": 35,
+    "daysSinceLastEntry": 36,
     "recentEntries": [
       {
         "date": "2026-11-09 (Mon)",
@@ -1123,25 +1123,11 @@
       "date": "2026-10-29"
     },
     {
-      "id": "commit:6c8778578da8",
-      "kind": "commit",
-      "xp": 21,
-      "label": "Oct 15: sHDR round 2 read; seminar results slides rebuilt",
-      "date": "2026-10-16"
-    },
-    {
       "id": "lab:eebfeba1c37e",
       "kind": "lab",
       "xp": 20,
       "label": "short title",
       "date": "YYYY-MM-DD"
-    },
-    {
-      "id": "lab:bd031ba7c153",
-      "kind": "lab",
-      "xp": 20,
-      "label": "Second sHDR ddPCR plate — loaded and cycled Oct 14, read this morning. MDA-MB-231 and HT1080 gDNA came from the same tubes as the Oct 6/7 plate; HEPG2 is new to this round. Numbers were needed the same day for the CRISPR seminar.",
-      "date": "2026-10-15"
     },
     {
       "id": "lab:a4087b61f3b7",

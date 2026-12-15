@@ -305,26 +305,9 @@ const GitHubDriver = {
   }
 };
 
-
-// Phase 2 (FileSystemDriver) and Phase 3 (AutomergeDriver) stubs removed.
-// Rebuild from scratch when those phases are actually needed.
-
-
-// ── SETUP HELPER ────────────────────────────────────────────────────────
-// Called once during initial GitHub setup.
-// Stores credentials in localStorage, initializes the driver.
-
-async function setupGitHubDataStore(token, repo, path = 'CSS/CSS_DATA.json') {
-  localStorage.setItem('css_github_token', token);
-  localStorage.setItem('css_github_repo', repo);
-  localStorage.setItem('css_github_path', path);
-  await DataStore.use(GitHubDriver).init();
-  return DataStore.status();
-}
-
-
 // ── EXPORT ──────────────────────────────────────────────────────────────
 // Loaded as a classic script by every sleeve (system.html's loader array),
-// so DataStore / GitHubDriver / setupGitHubDataStore are globals. Becomes a
-// real module export if sleeves ever move to type="module".
+// so DataStore / GitHubDriver are globals. Becomes a real module export if
+// sleeves ever move to type="module". (The unused setup helper was removed
+// Dec 2026; completeSetup in system.html writes the credentials itself.)
 
