@@ -2,6 +2,8 @@
 // What enters the body: fluid (oz), food (calories + protein).
 // Quests: m1 (hydration accumulator — total oz), g2 (nutrition accumulator).
 // Widget: single row oz · kcal · g protein + merged chronological entry log.
+// Compact macro readouts go through window.fmtAccum (system.html), so grams
+// always say which macro they are: "160 kcal · 30P · 3C · 3F".
 // Food bank: every named g2 entry is indexed (in memory, from dailyLogs);
 // top foods render as one-tap chips in the nutrition quest input.
 // Batch prep ("the fridge"): persisted finite meal-prep objects in
@@ -100,7 +102,9 @@
         .forEach(b => {
           const left = b.servingsMade - b.servingsLogged;
           const age = daysSince(b.createdOn);
-          const macros = `${b.perServing.calories || 0}kcal · ${b.perServing.protein || 0}g`;
+          const ps = b.perServing;
+          const macros = `${ps.calories || 0} kcal · ${ps.protein || 0}P` +
+            (ps.carbs || ps.fat ? ` · ${ps.carbs || 0}C · ${ps.fat || 0}F` : '');
           batchHtml += `<button class="btn" style="font-size:10px;padding:4px 10px;border-color:var(--accent)"
             onclick="event.stopPropagation();logBatchServing('${b.id}')">
             🍱 ${escapeHtml(b.name)} <span style="color:var(--text3)">${macros} · ${left} left${age >= 1 ? ' · ' + age + 'd' : ''}</span></button>`;
@@ -113,7 +117,7 @@
       .slice(0, BANK_CHIP_LIMIT)
       .map(([key, f]) => {
         const vals = bankFields(qid)
-          .map(f2 => f.values[f2.key] ? f.values[f2.key] + f2.units : '')
+          .map(f2 => f.values[f2.key] ? window.fmtAccum(f2, f.values[f2.key]) : '')
           .filter(Boolean).join(' · ');
         return `<button class="btn" style="font-size:10px;padding:4px 10px"
           onclick="event.stopPropagation();quickLogIntake('${qid}','${encodeURIComponent(key)}')">
@@ -452,7 +456,7 @@
       totals[f.key] = (log.entries || []).reduce((s, e) => s + (e[f.key] || 0), 0);
     });
     log.totals = totals;
-    log.note = bankFields(qid).map(f => `${totals[f.key]} ${f.units}`).join(' | ');
+    log.note = bankFields(qid).map(f => window.fmtAccum(f, totals[f.key])).join(' · ');
   }
 
   function updateFoodMacros(key, vals) {
@@ -750,11 +754,11 @@
                     <span style="color:var(--text2)">${parts.join(' · ')}</span>
                   </div>`;
               } else {
-                const macroTail = (e.carbs || e.fat) ? ` · ${e.carbs || 0}c/${e.fat || 0}f` : '';
+                const macroTail = (e.carbs || e.fat) ? ` · ${e.carbs || 0}C · ${e.fat || 0}F` : '';
                 return `
                   <div class="intake-entry" style="font-size:10px;color:var(--text3);padding:3px 0;display:flex;justify-content:space-between">
                     <span>${time}${e.note ? ' — ' + e.note : ''}</span>
-                    <span style="color:var(--text2)">${e.calories || 0} kcal · ${e.protein || 0}g${macroTail}</span>
+                    <span style="color:var(--text2)">${e.calories || 0} kcal · ${e.protein || 0}P${macroTail}</span>
                   </div>`;
               }
             }).join('')}
