@@ -3072,6 +3072,10 @@ function openWorkshop() {
     '<div class="workshop-note">Nothing in here is the system. Nothing in here is saved.</div>' +
     WORKSHOP_PROTOTYPES.map((p, i) =>
       `<button class="workshop-item" onclick="workshopView(${i})">${p.name}<small>${p.note}</small></button>`
+    ).join('') +
+    '<div class="workshop-note" style="margin-top:20px">Sleeves — these are the system, in another body.</div>' +
+    WORKSHOP_SLEEVES.map(s =>
+      `<button class="workshop-item" onclick="window.location.href='${s.href}'">${s.name}<small>${s.note}</small></button>`
     ).join('');
 }
 
