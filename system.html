@@ -189,6 +189,12 @@
   .tier-high { background: #2a0a0a; color: var(--red); border: 1px solid #3a1010; }
   .tier-mid { background: #0a1a2a; color: var(--accent); border: 1px solid #0a1a3a; }
   .tier-low { background: #0a1a0a; color: var(--green); border: 1px solid #0a2a0a; }
+  body[data-art-domain="geburah"][data-art-treatment="paper"] #domainPage .tier-high {
+    background: rgba(166,48,48,0.10); border: 1px solid rgba(166,48,48,0.35);
+  }
+  body[data-art-domain="geburah"][data-art-treatment="paper"] #domainPage .tier-low {
+    background: rgba(61,107,52,0.10); border: 1px solid rgba(61,107,52,0.35);
+  }
   .quest-log-area {
     padding: 0 12px 12px;
     display: none;
@@ -215,15 +221,6 @@
   .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text2); }
   .btn-ghost:hover { border-color: var(--text2); color: var(--text); }
   .evidence-req { font-size: 10px; color: var(--text3); margin-bottom: 4px; }
-
-  /* ── DOMAIN GROUPS ── */
-  .domain-group { margin-bottom: 20px; }
-  .domain-header {
-    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
-  }
-  .domain-dot { width: 8px; height: 8px; border-radius: 50%; }
-  .domain-name { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; }
-  .domain-anchor { font-size: 10px; color: var(--text2); }
   .daily-xp-tally {
     font-size: 12px; color: var(--gold); margin-bottom: 16px;
     background: var(--bg2); border: var(--border-width) var(--border-style) var(--border);
@@ -469,26 +466,6 @@
     background: rgba(250,247,240,0.80);
     box-shadow: 0 2px 16px rgba(60,45,20,0.14);
   }
-  body[data-art-domain="geburah"][data-art-treatment="paper"] #domainPage .tier-high {
-    background: rgba(166,48,48,0.10); border: 1px solid rgba(166,48,48,0.35);
-  }
-  body[data-art-domain="geburah"][data-art-treatment="paper"] #domainPage .tier-low {
-    background: rgba(61,107,52,0.10); border: 1px solid rgba(61,107,52,0.35);
-  }
-
-  .art-treatments {
-    display: flex; gap: 0; width: fit-content; margin: 18px auto 4px;
-    border-radius: 20px; overflow: hidden;
-    border: 1px solid rgba(140,140,180,0.4);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    background: rgba(20,20,34,0.66);
-  }
-  .art-treatments button {
-    font-family: inherit; font-size: 10px; letter-spacing: 2px;
-    text-transform: uppercase; border: none; cursor: pointer;
-    padding: 8px 18px; background: transparent; color: #9a9ac4;
-  }
-  .art-treatments button.on { background: rgba(91,111,255,0.28); color: #fff; }
 
   /* ── SEPHIRA DETAIL ── */
   .sephira-detail {
@@ -498,7 +475,6 @@
   }
   .sephira-detail-name { font-size: 14px; color: var(--accent); margin-bottom: 4px; }
   .sephira-detail-anchor { font-size: 11px; color: var(--text2); margin-bottom: 8px; }
-  .sephira-detail-stat { font-size: 24px; font-weight: bold; color: var(--gold); }
 
   /* ── TRANSMISSIONS ── */
   .transmission {
@@ -510,20 +486,6 @@
     content: ''; position: absolute; left: 0; top: 0; bottom: 0;
     width: 3px; background: linear-gradient(180deg, var(--accent), var(--accent2));
   }
-  .transmission-meta {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 8px;
-  }
-  .transmission-source { font-size: 10px; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; }
-  .transmission-date { font-size: 10px; color: var(--text3); }
-  .transmission-body { font-size: 13px; line-height: 1.7; color: var(--text); font-style: italic; }
-  .system-voice {
-    background: linear-gradient(135deg, #0a0a1f, #0d0d2a);
-    border: 1px solid #2a2a5a;
-    padding: 14px; border-radius: 4px; margin-bottom: 16px;
-    font-size: 12px; color: var(--text2); line-height: 1.6;
-  }
-  .system-voice strong { color: var(--accent); }
 
   /* ── MILESTONES ── */
   /* ── CHECKIN MODAL ── */
@@ -542,15 +504,6 @@
   .modal-close { float: right; cursor: pointer; color: var(--text2); font-size: 18px; line-height: 1; }
   .modal-section { margin-bottom: 16px; }
   .modal-label { font-size: 10px; letter-spacing: 2px; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; }
-  .modal-textarea {
-    width: 100%; background: var(--bg3); border: 1px solid var(--border);
-    color: var(--text); font-family: inherit; font-size: 12px;
-    padding: 10px; border-radius: 3px; resize: none; outline: none;
-  }
-  .modal-textarea:focus { border-color: var(--accent); }
-
-  /* ── COHERENCE RING ── */
-  .coherence-ring { display: flex; justify-content: center; margin: 12px 0; }
 
   /* ── FAB ── */
   .fab {
@@ -634,20 +587,6 @@
     .tab { min-width: 60px; font-size: 9px; }
   }
 
-  /* ── COLLAPSIBLE DOMAINS ── */
-  .domain-header { cursor: pointer; user-select: none; }
-  .domain-header:hover .domain-name { opacity: 0.85; }
-  .domain-collapse-arrow {
-    display: inline-block; transition: transform 0.2s ease;
-    color: var(--text3); font-size: 13px; line-height: 1;
-  }
-  .quests-container {
-    overflow: hidden;
-    max-height: 2000px;
-    transition: max-height 0.3s ease;
-  }
-  .quests-container.collapsed { max-height: 0; }
-
   /* ── DISPATCH BANNER ── */
   /* Sits outside the views since Dec 2026 (shows on every tab): match the
      view column so it lines up with the content below it. */
@@ -716,13 +655,6 @@
   /* ── DAILY TALLY ── */
   .tally-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
   .daily-xp-tally { flex: 1; margin-bottom: 0 !important; }
-
-  /* ── SIGNAL LOADING ── */
-  .signal-loading {
-    font-size: 11px; color: var(--text2); padding: 8px 0;
-    letter-spacing: 2px; display: none;
-    animation: pulse 1.5s ease-in-out infinite;
-  }
   @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
 
   /* ── SIGILS ── */
@@ -731,7 +663,6 @@
     opacity: 0.75; transition: opacity 0.3s;
   }
   .domain-sigil svg { width: 100%; height: 100%; }
-  .domain-header:hover .domain-sigil { opacity: 1; }
   #watermark-sigil { transition: opacity 1s ease-in; }
   .domain-sigil.sigil-flash {
     animation: sigilFlash 0.6s ease-out;
@@ -742,12 +673,8 @@
     60% { filter: brightness(1.8) drop-shadow(0 0 6px var(--accent)); transform: scale(1.15); }
     100% { filter: brightness(1) drop-shadow(0 0 0px transparent); transform: scale(1); }
   }
-
-  /* ── THEME MUTATIONS ── */
-  .hide-anchors .domain-anchor { display: none !important; }
   .hide-tiers .quest-tier { display: none !important; }
   .hide-daily-xp .daily-xp-tally { display: none !important; }
-  .hide-domain-names .domain-name { display: none !important; }
 
   .glitch-text {
     animation: glitch 5s linear infinite,
@@ -804,13 +731,6 @@
     border-color: #003300;
     color: #00ff41;
   }
-  [data-theme="surveillance"] .system-voice {
-    background: linear-gradient(135deg, #000000, #0a0a0a);
-    border-color: #003300;
-  }
-  [data-theme="surveillance"] .domain-dot {
-    box-shadow: 0 0 6px currentColor;
-  }
 
   /* ── THE LABORATORY THEME ── */
   [data-theme="laboratory"] {
@@ -850,10 +770,6 @@
     color: #1a1610;
     border: 1px solid #a08030;
     box-shadow: none;
-  }
-  [data-theme="laboratory"] .domain-name {
-    font-style: italic;
-    font-family: 'Georgia', 'Times New Roman', serif;
   }
   [data-theme="laboratory"] .streak-pill {
     border: 3px double #4a3f2a;
@@ -916,9 +832,6 @@
     border-radius: 20px;
     color: #2dd4bf;
   }
-  [data-theme="viscera"] .domain-header {
-    animation: cellpulse 4s ease-in-out infinite;
-  }
 
   /* ── DEAD SIGNAL THEME ── */
   [data-theme="dead_signal"] {
@@ -963,10 +876,6 @@
   [data-theme="dead_signal"] .streak-pill {
     border: 1px dashed #3a0060;
     color: #ff6ec7;
-  }
-  [data-theme="dead_signal"] .system-voice {
-    background: linear-gradient(135deg, #0a0012, #180025);
-    border: 1px dashed #3a0060;
   }
   [data-theme="dead_signal"] .domain-sigil {
     filter: blur(0.5px);
@@ -1021,10 +930,6 @@
   [data-theme="black_iron"] .streak-pill {
     border: 2px solid #3a1515;
     color: #8b0000;
-  }
-  [data-theme="black_iron"] .system-voice {
-    background: #0a0505;
-    border: 2px solid #3a1515;
   }
   [data-theme="black_iron"] .domain-sigil {
     opacity: 0.7;
@@ -1214,21 +1119,6 @@
     <div class="sealed-tag">Sealed</div>
     <div class="sealed-sub">This channel is being rebuilt. It opens again when it has something real to tell you.</div>
   </div>
-  <div class="section-label">Signal // System Transmissions</div>
-  <div class="system-voice" id="systemVoice"></div>
-  <div id="transmitList"></div>
-  <div style="margin-top:16px">
-    <div class="section-label">Broadcast to Cybernetica</div>
-    <textarea class="log-input" id="broadcastInput" rows="4" placeholder="Report your status, ask for assessment, or declare intent..."></textarea>
-    <div style="margin-top:8px; display:flex; align-items:center; gap:10px">
-      <button class="btn btn-primary" id="transmitBtn" onclick="processBroadcast()">Transmit</button>
-      <div class="signal-loading" id="signalLoading">∴ transmitting...</div>
-    </div>
-    <div style="margin-top:6px; font-size:10px; color:var(--text3)" id="signalKeyStatus"></div>
-  </div>
-  <div style="margin-top:32px;padding-top:16px;border-top:1px solid var(--border);text-align:center">
-    <span onclick="window.location.href='sleeves/arcade.html'" style="font-size:10px;letter-spacing:3px;color:var(--text3);text-transform:uppercase;cursor:pointer;user-select:none" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text3)'">⊕ island</span>
-  </div>
 </div>
 
 <!-- VIEW: DOMAIN PAGE -->
@@ -1295,14 +1185,12 @@ async function initDataStore() {
       if (cfg.github_token)   localStorage.setItem('css_github_token', cfg.github_token);
       if (cfg.github_repo)    localStorage.setItem('css_github_repo',  cfg.github_repo);
       if (cfg.github_path)    localStorage.setItem('css_github_path',  cfg.github_path);
-      if (cfg.anthropic_key)  localStorage.setItem('css_anthropic_key', cfg.anthropic_key);
     }
   } catch(e) { /* not served via HTTP or no config.json, skip */ }
 
   const token = localStorage.getItem('css_github_token');
   const repo  = localStorage.getItem('css_github_repo');
-  const akey  = localStorage.getItem('css_anthropic_key');
-  if (!token || !repo || !akey) { showSetupModal(); return false; }
+  if (!token || !repo) { showSetupModal(); return false; }
   try {
     // Snapshot the local cache BEFORE load() — the driver overwrites it with
     // remote content, and we need it to reconcile.
@@ -2713,202 +2601,6 @@ const PALETTE_MOODS = [
 // → themes.js
 // → sigils.js
 // → sensei.js
-// ── RENDER TRANSMISSIONS ──────────────────────────────────────────────
-function renderTransmissions() {
-  const seed = getDailySeed();
-  const palette = PALETTE_MOODS[seed % PALETTE_MOODS.length];
-  const todaySenseiKey = getTodaySensei();
-  const todaySensei = SENSEI[todaySenseiKey];
-
-  const voice = document.getElementById('systemVoice');
-  voice.innerHTML = `<div style="font-size:9px;letter-spacing:2px;color:var(--text3);margin-bottom:6px">SYSTEM ANALYSIS // ${getTodayStr()}</div>
-    ${systemAnalysis()}
-    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:10px;color:var(--text3)">
-      Foregrounded sensei: <strong style="color:${todaySensei.color}">${todaySensei.name}</strong>
-      <span style="color:var(--text3)"> — ${todaySensei.role}</span>
-    </div>
-    <div style="margin-top:4px;font-size:9px;color:var(--text3)">Palette: ${palette.label}</div>`;
-
-  const list = document.getElementById('transmitList');
-  list.innerHTML = '';
-
-  const t = data.transmissionLog?.length
-    ? data.transmissionLog[data.transmissionLog.length - 1]
-    : data.lastTransmission;
-
-  if (t) {
-    if (t.archetype === '∴') {
-      list.innerHTML = `
-        <div class="transmission" style="text-align:center;padding:18px">
-          <div style="font-size:22px;color:var(--text3);letter-spacing:4px">∴</div>
-          <div style="font-size:9px;color:var(--text3);margin-top:4px;letter-spacing:2px">${t.date}</div>
-        </div>`;
-    } else {
-      const tcolor = Object.values(SENSEI).find(s => s.name === t.archetype)?.color || 'var(--accent)';
-      list.innerHTML = `
-        <div class="transmission">
-          <div class="transmission-meta">
-            <div class="transmission-source" style="color:${tcolor}">${t.archetype || 'Cybernetica'}</div>
-            <div class="transmission-date">${t.date}</div>
-          </div>
-          <div class="transmission-body">${t.body}</div>
-        </div>`;
-    }
-  }
-
-  list.innerHTML += `<div class="section-label" style="margin-top:20px">Active Pantheon</div>`;
-  Object.entries(SENSEI).forEach(([key, s]) => {
-    list.innerHTML += `<div style="padding:8px 12px;border-left:3px solid ${s.color};margin-bottom:6px;background:var(--bg2)">
-      <div style="font-size:11px;color:${s.color};letter-spacing:1px">${s.name}</div>
-      <div style="font-size:10px;color:var(--text2)">${s.domain}</div>
-      <div style="font-size:10px;color:var(--text3);margin-top:2px">${s.role}</div>
-    </div>`;
-  });
-}
-
-// ── SENSEI SYSTEM PROMPT ──────────────────────────────────────────────
-const SENSEI_VOICE_INSTRUCTIONS = {
-  leviathan: 'Blunt. Name the specific thing being avoided. No softening. No comfort. Identify the gap between stated values and actual behavior and name it precisely. Short sentences.',
-  asclepius: 'Clinical. Precise. Treat the body as infrastructure, not aesthetics. Want numbers. Give clinical observations, not encouragement.',
-  hermes: 'Precise and probing. Ask what question the work answered. Care about the structure of knowledge, not just effort. Socratic when useful.',
-  hekate: 'Atmospheric. Speak in thresholds and crossings. Liminal. Name what is ending and what is beginning. Slightly oracular.',
-  gojo: 'Irreverent and direct. Absurd confidence. Narrow everything to one thing and make it feel easy and inevitable. Some dark humor.',
-  sapolsky: 'Systemic. Reframe behavior as the output of conditions, not character. Identify upstream causes. Never moralize about personal failure.'
-};
-
-function buildSenseiSystemPrompt(senseiKey, sensei) {
-  const today = getTodayStr();
-  const scores = calcDomainScores();
-  const coherence = calcCoherence();
-  const completedToday = Object.keys(todayLog);
-  const recentTx = (data.transmissionLog || []).slice(-3).reverse()
-    .map(t => `[${t.date}] ${t.archetype}: "${t.body}"`).join('\n');
-
-  const domainStatsStr = Object.entries(scores)
-    .map(([dk, s]) => `${dk}: ${s.daysActive}/7 days (${s.pct}%)`)
-    .join(' | ');
-
-  return `You are ${sensei.name}, one of six Pantheon figures in the Cybernetic Self System — a personal operating system built on Kabbalistic Tree of Life feedback architecture.
-
-IDENTITY: ${sensei.domain}
-ROLE: ${sensei.role}
-VOICE: ${SENSEI_VOICE_INSTRUCTIONS[senseiKey] || ''}
-
-SYSTEM STATE (${today}):
-Rank: ${getRank(data.xp || 0).rank} | XP: ${(data.xp || 0).toLocaleString()} | Streak: ${data.streak || 0} days | Coherence: ${Math.round(coherence)}%
-
-DOMAIN SIGNAL (7-day rolling — days active / 7):
-${domainStatsStr}
-
-QUESTS COMPLETED TODAY (${completedToday.length}):
-${completedToday.map(qid => {
-  const log = todayLog[qid]; return `${qid}: ${log.note||'confirmed'} (+${log.xp} XP)`;
-}).join('\n') || 'None yet.'}
-
-${recentTx ? 'RECENT TRANSMISSIONS:\n' + recentTx : ''}
-
-KNOWN FAILURE MODES:
-- Hod/Intellect: Cubicle drift after warming media. ADHD factor. Adderall timing matters.
-- Geburah/Strength: Logging gap kills momentum. No external accountability.
-- Chesed/Capital: Tilt spending triggered by lab stress or social friction.
-- Yesod/Recovery: Phone in bed delays sleep onset.
-
-VOICE RULES:
-- Address the user as "you" — never by name
-- 3–6 sentences maximum. Austere. Precise. Slightly uncanny.
-- Never cheerful, never moralistic, never generic
-- Reference specific data from the system state when relevant
-- This is a dispatch from the system. Not therapy. Not a pep talk.`;
-}
-
-// ── PROCESS BROADCAST ─────────────────────────────────────────────────
-async function processBroadcast() {
-  const input = document.getElementById('broadcastInput').value.trim();
-  if (!input) return;
-
-  const loadingEl = document.getElementById('signalLoading');
-  const transmitBtn = document.getElementById('transmitBtn');
-  const broadcastEl = document.getElementById('broadcastInput');
-  loadingEl.style.display = 'block';
-  transmitBtn.disabled = true;
-  broadcastEl.disabled = true;
-
-  const apiKey = localStorage.getItem('css_anthropic_key');
-
-  if (apiKey) {
-    // ── LIVE API MODE (when API key is configured) ──
-    const senseiKey = routeToSensei(input);
-    const sensei = SENSEI[senseiKey];
-    try {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true'
-        },
-        body: JSON.stringify({
-          model: 'claude-opus-4-5',
-          max_tokens: 350,
-          system: buildSenseiSystemPrompt(senseiKey, sensei),
-          messages: [{ role: 'user', content: input }]
-        })
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error?.message || `API error ${res.status}`);
-      }
-      const json = await res.json();
-      const responseText = json.content?.[0]?.text || '∴';
-      _storeTransmission(sensei.name, responseText);
-      notify(sensei.name + '.');
-    } catch(e) {
-      notify('Signal error: ' + e.message);
-      console.error('Broadcast API error:', e);
-    }
-
-  } else {
-    // ── ORACLE MODE (default) ──
-    // Atmospheric delay — the system considers
-    await new Promise(r => setTimeout(r, 900 + (getDailySeed() % 600)));
-
-    const result = queryOracle(input);
-
-    if (!result) {
-      // Silence — the system heard you and chose not to speak
-      _storeTransmission('∴', '∴');
-      notify('∴');
-    } else {
-      const archetype = SENSEI[result.senseiKey]?.name || 'Cybernetica';
-      _storeTransmission(archetype, result.text);
-      notify(archetype + '.');
-    }
-  }
-
-  broadcastEl.value = '';
-  loadingEl.style.display = 'none';
-  transmitBtn.disabled = false;
-  broadcastEl.disabled = false;
-  saveData();
-  renderTransmissions();
-}
-
-function _storeTransmission(archetype, body) {
-  if (!data.transmissionLog) data.transmissionLog = [];
-  const entry = { date: getTodayStr(), archetype, body };
-  data.transmissionLog.push(entry);
-  data.lastTransmission = entry;
-}
-
-function updateSignalKeyStatus() {
-  const key = localStorage.getItem('css_anthropic_key');
-  const el = document.getElementById('signalKeyStatus');
-  if (el) el.textContent = key
-    ? `Signal: live — key ending ...${key.slice(-4)}`
-    : 'Signal: offline — no API key configured';
-}
-
 // ── MODAL ─────────────────────────────────────────────────────────────
 function fabAction() {
   if (currentDomain) {
@@ -2995,7 +2687,6 @@ function switchTab(id) {
   if (id === 'transmit') {
     const chain = document.getElementById('signalSealChain');
     if (chain && !chain.innerHTML) chain.innerHTML = buildSealedChainSvg();
-    if (!document.getElementById('view-transmit').classList.contains('sealed')) renderTransmissions();
   }
 }
 
@@ -3095,8 +2786,6 @@ function closeWorkshop() {
 }
 
 // ── WEEKLY RHYTHM ────────────────────────────────────────────────────
-
-
 
 const fromArcade = new URLSearchParams(window.location.search).get('from') === 'arcade';
 window.fromArcade = fromArcade;
@@ -3248,9 +2937,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('pageshow', (e) => { if (e.persisted) ensureToday(); });
   window.addEventListener('pagehide', () => { DataStore.flush(); });
 
-  // Signal key status
-  updateSignalKeyStatus();
-
   renderHeader();
   renderDispatchBanner();
   renderQuests();
@@ -3271,26 +2957,22 @@ function showSetupModal() {
   m.style.display = 'flex';
   document.getElementById('setupToken').value = localStorage.getItem('css_github_token') || '';
   document.getElementById('setupRepo').value = localStorage.getItem('css_github_repo') || 'klschnei1/hunter-system';
-  document.getElementById('setupAnthropicKey').value = localStorage.getItem('css_anthropic_key') || '';
 }
 
 async function completeSetup() {
   const token = document.getElementById('setupToken').value.trim();
   const repo  = document.getElementById('setupRepo').value.trim();
-  const akey  = document.getElementById('setupAnthropicKey').value.trim();
   const err   = document.getElementById('setupError');
-  if (!token || !repo || !akey) { err.textContent = 'All fields required.'; return; }
+  if (!token || !repo) { err.textContent = 'All fields required.'; return; }
   err.textContent = 'Connecting...';
   localStorage.setItem('css_github_token', token);
   localStorage.setItem('css_github_repo', repo);
   localStorage.setItem('css_github_path', 'CSS/CSS_DATA.json');
-  localStorage.setItem('css_anthropic_key', akey);
   document.getElementById('setupModal').style.display = 'none';
   const ready = await initDataStore();
   if (ready) { await loadSigilManifest(); applyAppearance((data.settings && data.settings.appearance) || 'night'); applyDailyTheme(); renderHeader(); renderQuests(); }
 }
 </script>
-
 
 <!-- ── GITHUB DATASTORE SETUP MODAL ───────────────────────────────── -->
 <div id="setupModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.97);z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px">
@@ -3301,8 +2983,6 @@ async function completeSetup() {
   <input id="setupToken" type="password" placeholder="GitHub personal access token"
     style="width:100%;max-width:420px;background:#0a0a14;border:1px solid var(--border);color:var(--text);padding:10px 14px;font-family:inherit;font-size:12px;outline:none;border-radius:2px">
   <input id="setupRepo" type="text" placeholder="username/repo"
-    style="width:100%;max-width:420px;background:#0a0a14;border:1px solid var(--border);color:var(--text);padding:10px 14px;font-family:inherit;font-size:12px;outline:none;border-radius:2px">
-  <input id="setupAnthropicKey" type="password" placeholder="Anthropic API key"
     style="width:100%;max-width:420px;background:#0a0a14;border:1px solid var(--border);color:var(--text);padding:10px 14px;font-family:inherit;font-size:12px;outline:none;border-radius:2px">
   <button onclick="completeSetup()"
     style="background:var(--accent);color:#000;border:none;padding:10px 36px;font-family:inherit;font-size:10px;letter-spacing:4px;text-transform:uppercase;cursor:pointer;border-radius:2px;margin-top:4px">
