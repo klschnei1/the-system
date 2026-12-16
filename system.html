@@ -3049,6 +3049,12 @@ const WORKSHOP_PROTOTYPES = [
   { file: 'unlock-juice-mockup.html', name: 'Seal-break',
     note: 'unlock ceremony feel calibration' },
 ];
+// Sleeves are whole alternate UIs, not previews: they replace the page (their
+// own links navigate back into system.html), so they never load in the iframe.
+const WORKSHOP_SLEEVES = [
+  { href: 'sleeves/arcade.html', name: '⊕ The Island',
+    note: 'pixel-island sleeve: every spot opens its domain (moved here when Signal was sealed)' },
+];
 let _workshopTaps = [];
 
 function workshopTap() {
