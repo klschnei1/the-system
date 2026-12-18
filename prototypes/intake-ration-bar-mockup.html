@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Intake — ration bar mockup</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #07070f; --bg2: #0d0d1a; --bg3: #111128; --border: #1e1e3a;
@@ -38,7 +36,7 @@
   .rows .v { font-variant-numeric: tabular-nums; text-align: right; }
   .sw { width: 9px; height: 9px; display: inline-block; }
 
-  /* ── skin 1: PROTOCOL (the default sleeve) ── */
+  /* ── PROTOCOL (the default sleeve) ── */
   .protocol { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px;
     padding: 18px 16px 16px; }
   .protocol .label { font-size: 9px; letter-spacing: 3px; color: var(--intake-hi); text-transform: uppercase; }
@@ -74,31 +72,6 @@
   .state-ok { color: var(--ok) !important; }
   .state-warn { color: var(--warn) !important; }
 
-  /* ── skin 2: ISLAND (pixel dungeon menu) ── */
-  .island { font-family: 'Silkscreen', 'Courier New', monospace; background: #1b1424;
-    padding: 18px 16px 16px; image-rendering: pixelated;
-    /* stepped 8-bit frame, drawn with hard shadows only */
-    box-shadow: 0 0 0 3px #0b0710, 0 0 0 6px #6b4a2b, 0 0 0 9px #0b0710, 6px 6px 0 9px #000; }
-  .island .label { font-size: 10px; color: #e7c06a; letter-spacing: 1px; }
-  .island .kcal { font-size: 22px; color: #f4ead2; }
-  .island .kcal small { font-size: 11px; color: #a3927a; }
-  .island .left { font-size: 10px; color: #a3927a; text-align: right; margin-top: 2px; }
-  .island .bar { height: 24px; background: #0b0710;
-    box-shadow: 0 0 0 3px #0b0710, 0 0 0 5px #a3927a; }
-  .island .seg { position: relative; }
-  .island .seg::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: rgba(255,255,255,.28); }
-  .island .seg::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(0,0,0,.28); }
-  .island .seg.p { background: #4d9be6; }
-  .island .seg.f { background: #3ec7a4; }
-  .island .seg.c { background: #e8a13a; }
-  .island .seg.over { background: #d8423a; }
-  .island .notch::after { font-size: 8px; top: -16px; }
-  .island .rows { font-size: 10px; color: #a3927a; }
-  .island .rows .k, .island .rows .v { color: #f4ead2; }
-  .island .rows .s { grid-column: 2 / 4; font-size: 9px; margin-top: -5px; }
-  .island .notch.floor.met { box-shadow: none; }
-  .island .notch.cap.hit { box-shadow: none; }
-
   /* ── controls ── */
   .controls { max-width: 390px; width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
   .controls button { font: inherit; font-size: 11px; letter-spacing: 1px; color: var(--text);
@@ -131,18 +104,6 @@ is 100 kcal. Tap meals to log them.</p>
   </div>
   <div class="barwrap"><div class="bar" id="b1"></div><div class="notches" id="n1"></div></div>
   <div class="rows" id="r1"></div>
-</div>
-
-<div class="widget island" id="w2">
-  <div class="head">
-    <div>
-      <div class="label">RATIONS</div>
-      <div class="kcal"><span data-k="eaten">0</span> <small>/ 3070</small></div>
-    </div>
-    <div class="left" data-k="left">3070 LEFT</div>
-  </div>
-  <div class="barwrap"><div class="bar" id="b2"></div><div class="notches" id="n2"></div></div>
-  <div class="rows" id="r2"></div>
 </div>
 
 <div class="controls">
@@ -187,7 +148,7 @@ function render(s, crossed) {
   const pct = k => (k / scale * 100) + '%';
   const overK = Math.max(0, eaten - GOAL);
 
-  [['w1','b1','n1','r1',true], ['w2','b2','n2','r2',false]].forEach(([w, b, n, r, sep]) => {
+  [['w1','b1','n1','r1']].forEach(([w, b, n, r]) => {
     const W = document.getElementById(w), B = document.getElementById(b);
     B.style.setProperty('--cw', (CELL / scale * B.clientWidth) + 'px');
     // carbs that spill past the goal render as the overflow segment
@@ -204,9 +165,9 @@ function render(s, crossed) {
       (s.p > 0 || s.f > 0 ? `<div class="notch cap${capHit ? ' hit' : ''}" style="left:${pct(pk + F_CAP * 9)}"></div>` : '') +
       `<div class="notch goal" style="left:${pct(GOAL)}"></div>`;
 
-    W.querySelector('[data-k="eaten"]').textContent = fmt(eaten, sep);
+    W.querySelector('[data-k="eaten"]').textContent = fmt(eaten, true);
     const left = W.querySelector('[data-k="left"]');
-    left.textContent = eaten > GOAL ? `${fmt(eaten - GOAL, sep)} over` : (sep ? `${fmt(GOAL - eaten, sep)} unspent` : `${fmt(GOAL - eaten)} LEFT`);
+    left.textContent = eaten > GOAL ? `${fmt(eaten - GOAL, true)} over` : `${fmt(GOAL - eaten, true)} unspent`;
     left.classList.toggle('state-warn', eaten > GOAL);
 
     const pS = floorMet ? ['floor held', 'state-ok'] : [`${fmt(P_FLOOR - s.p)} g below floor`, ''];
