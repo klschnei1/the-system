@@ -45,7 +45,7 @@
   .protocol .kcal { font-size: 26px; font-weight: bold; letter-spacing: -0.5px; }
   .protocol .kcal small { font-size: 12px; color: var(--text2); font-weight: normal; letter-spacing: 1px; }
   .protocol .left { font-size: 10px; letter-spacing: 1.5px; color: var(--text2); text-transform: uppercase; margin-top: 2px; text-align: right; }
-  .protocol .bar { height: 22px; margin: 30px 0 18px; background: var(--bg3);
+  .protocol .bar { height: 22px; background: var(--bg3);
     /* quantize into 100-kcal cells: every cell is one honest unit */
     -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--cw) - 2px), transparent calc(var(--cw) - 2px) var(--cw));
             mask: repeating-linear-gradient(90deg, #000 0 calc(var(--cw) - 2px), transparent calc(var(--cw) - 2px) var(--cw)); }
@@ -59,8 +59,8 @@
   .protocol .rows .s { grid-column: 2 / 4; font-size: 10px; letter-spacing: 1px; margin-top: -5px; }
 
   /* notches live outside the mask so they read over the cells */
-  .notches { position: absolute; left: 16px; right: 16px; height: 22px; pointer-events: none; }
-  .protocol .notches { top: 0; }
+  .barwrap { position: relative; margin: 30px 0 18px; }
+  .notches { position: absolute; inset: 0; pointer-events: none; }
   .notch.floor { background: var(--text); }
   .notch.floor::after { content: 'FLOOR'; color: var(--text2); }
   .notch.floor.met { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
@@ -83,7 +83,7 @@
   .island .kcal { font-size: 22px; color: #f4ead2; }
   .island .kcal small { font-size: 11px; color: #a3927a; }
   .island .left { font-size: 10px; color: #a3927a; text-align: right; margin-top: 2px; }
-  .island .bar { height: 24px; margin: 30px 0 18px; background: #0b0710;
+  .island .bar { height: 24px; background: #0b0710;
     box-shadow: 0 0 0 3px #0b0710, 0 0 0 5px #a3927a; }
   .island .seg { position: relative; }
   .island .seg::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: rgba(255,255,255,.28); }
@@ -92,7 +92,6 @@
   .island .seg.f { background: #3ec7a4; }
   .island .seg.c { background: #e8a13a; }
   .island .seg.over { background: #d8423a; }
-  .island .notches { top: 0; }
   .island .notch::after { font-size: 8px; top: -16px; }
   .island .rows { font-size: 10px; color: #a3927a; }
   .island .rows .k, .island .rows .v { color: #f4ead2; }
@@ -118,12 +117,11 @@
 <body>
 
 <p class="note"><b>Intake · ration bar.</b> One bar, three macros, measured in calories toward
-<b>3,070 kcal</b> (moderately active, Mifflin-St Jeor at 208 lb, 6'2", 28). Protein fills first and must
+<b>3,070 kcal</b> (estimated maintenance, moderately active). Protein fills first and must
 cross its <b>floor (187 g)</b>. Fat comes next, up to its <b>cap (104 g)</b>. Carbs fill the gap. Each cell
 is 100 kcal. Tap meals to log them.</p>
 
 <div class="widget protocol" id="w1">
-  <div class="notches" id="n1" style="top:83px"></div>
   <div class="head">
     <div>
       <div class="label">Intake · today</div>
@@ -131,12 +129,11 @@ is 100 kcal. Tap meals to log them.</p>
     </div>
     <div class="left" data-k="left">3,070 unspent</div>
   </div>
-  <div class="bar" id="b1"></div>
+  <div class="barwrap"><div class="bar" id="b1"></div><div class="notches" id="n1"></div></div>
   <div class="rows" id="r1"></div>
 </div>
 
 <div class="widget island" id="w2">
-  <div class="notches" id="n2" style="top:86px"></div>
   <div class="head">
     <div>
       <div class="label">RATIONS</div>
@@ -144,7 +141,7 @@ is 100 kcal. Tap meals to log them.</p>
     </div>
     <div class="left" data-k="left">3070 LEFT</div>
   </div>
-  <div class="bar" id="b2"></div>
+  <div class="barwrap"><div class="bar" id="b2"></div><div class="notches" id="n2"></div></div>
   <div class="rows" id="r2"></div>
 </div>
 
