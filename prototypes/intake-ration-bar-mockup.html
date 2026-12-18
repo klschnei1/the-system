@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intake — ration bar mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07070f; --bg2: #0d0d1a; --bg3: #111128; --border: #1e1e3a;
+    --text: #d8d8f0; --text2: #8a8ab8; --text3: #5c5c9a;
+    --intake: #8b6914; --intake-hi: #c99a2e;
+    --p: #57a7e0; --c: #c9a84c; --f: #2dd4bf;
+    --ok: #4ade80; --warn: #e05555;
+    --cell: 100;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Courier New', monospace;
+    min-height: 100vh; padding: 28px 16px 48px;
+    display: flex; flex-direction: column; align-items: center; gap: 22px;
+  }
+  .note { max-width: 390px; width: 100%; font-size: 11px; line-height: 1.6; color: var(--text2); }
+  .note b { color: var(--text); font-weight: normal; }
+
+  /* ── shared widget skeleton ── */
+  .widget { width: 100%; max-width: 390px; position: relative; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; }
+  .kcal { font-variant-numeric: tabular-nums; }
+  .bar { position: relative; display: flex; overflow: visible; }
+  .seg { height: 100%; flex: none; }
+  .notch { position: absolute; top: -6px; bottom: -6px; width: 2px; transform: translateX(-1px); }
+  .notch::after { position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+    font-size: 9px; white-space: nowrap; letter-spacing: 1px; }
+  .rows { display: grid; grid-template-columns: auto 1fr auto; gap: 7px 10px; align-items: baseline; }
+  .rows .v { font-variant-numeric: tabular-nums; text-align: right; }
+  .sw { width: 9px; height: 9px; display: inline-block; }
+
+  /* ── skin 1: PROTOCOL (the default sleeve) ── */
+  .protocol { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px;
+    padding: 18px 16px 16px; }
+  .protocol .label { font-size: 9px; letter-spacing: 3px; color: var(--intake-hi); text-transform: uppercase; }
+  .protocol .kcal { font-size: 26px; font-weight: bold; letter-spacing: -0.5px; }
+  .protocol .kcal small { font-size: 12px; color: var(--text2); font-weight: normal; letter-spacing: 1px; }
+  .protocol .left { font-size: 10px; letter-spacing: 1.5px; color: var(--text2); text-transform: uppercase; margin-top: 2px; text-align: right; }
+  .protocol .bar { height: 22px; margin: 30px 0 18px; background: var(--bg3);
+    /* quantize into 100-kcal cells: every cell is one honest unit */
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--cw) - 2px), transparent calc(var(--cw) - 2px) var(--cw));
+            mask: repeating-linear-gradient(90deg, #000 0 calc(var(--cw) - 2px), transparent calc(var(--cw) - 2px) var(--cw)); }
+  .protocol .seg.p { background: var(--p); }
+  .protocol .seg.f { background: var(--f); }
+  .protocol .seg.c { background: var(--c); }
+  .protocol .seg.over { background: var(--warn); }
+  .protocol .rows { font-size: 11px; color: var(--text2); }
+  .protocol .rows .k { letter-spacing: 1.5px; text-transform: uppercase; color: var(--text); }
+  .protocol .rows .v { color: var(--text); }
+  .protocol .rows .s { grid-column: 2 / 4; font-size: 10px; letter-spacing: 1px; margin-top: -5px; }
+
+  /* notches live outside the mask so they read over the cells */
+  .notches { position: absolute; left: 16px; right: 16px; height: 22px; pointer-events: none; }
+  .protocol .notches { top: 0; }
+  .notch.floor { background: var(--text); }
+  .notch.floor::after { content: 'FLOOR'; color: var(--text2); }
+  .notch.floor.met { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  .notch.floor.met::after { content: 'FLOOR HELD'; color: var(--ok); }
+  .notch.cap { background: var(--text2); }
+  .notch.cap::after { content: 'FAT CAP'; color: var(--text3); }
+  .notch.cap.hit { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+  .notch.cap.hit::after { content: 'CAP BREACHED'; color: var(--warn); }
+  .notch.goal { background: var(--intake-hi); opacity: .9; }
+
+  .state-ok { color: var(--ok) !important; }
+  .state-warn { color: var(--warn) !important; }
+
+  /* ── skin 2: ISLAND (pixel dungeon menu) ── */
+  .island { font-family: 'Silkscreen', 'Courier New', monospace; background: #1b1424;
+    padding: 18px 16px 16px; image-rendering: pixelated;
+    /* stepped 8-bit frame, drawn with hard shadows only */
+    box-shadow: 0 0 0 3px #0b0710, 0 0 0 6px #6b4a2b, 0 0 0 9px #0b0710, 6px 6px 0 9px #000; }
+  .island .label { font-size: 10px; color: #e7c06a; letter-spacing: 1px; }
+  .island .kcal { font-size: 22px; color: #f4ead2; }
+  .island .kcal small { font-size: 11px; color: #a3927a; }
+  .island .left { font-size: 10px; color: #a3927a; text-align: right; margin-top: 2px; }
+  .island .bar { height: 24px; margin: 30px 0 18px; background: #0b0710;
+    box-shadow: 0 0 0 3px #0b0710, 0 0 0 5px #a3927a; }
+  .island .seg { position: relative; }
+  .island .seg::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: rgba(255,255,255,.28); }
+  .island .seg::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(0,0,0,.28); }
+  .island .seg.p { background: #4d9be6; }
+  .island .seg.f { background: #3ec7a4; }
+  .island .seg.c { background: #e8a13a; }
+  .island .seg.over { background: #d8423a; }
+  .island .notches { top: 0; }
+  .island .notch::after { font-size: 8px; top: -16px; }
+  .island .rows { font-size: 10px; color: #a3927a; }
+  .island .rows .k, .island .rows .v { color: #f4ead2; }
+  .island .rows .s { grid-column: 2 / 4; font-size: 9px; margin-top: -5px; }
+  .island .notch.floor.met { box-shadow: none; }
+  .island .notch.cap.hit { box-shadow: none; }
+
+  /* ── controls ── */
+  .controls { max-width: 390px; width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+  .controls button { font: inherit; font-size: 11px; letter-spacing: 1px; color: var(--text);
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 9px 11px;
+    cursor: pointer; transition: transform .12s cubic-bezier(.25,1,.5,1), border-color .15s; }
+  .controls button:hover { border-color: var(--intake); }
+  .controls button:active { transform: scale(.96); }
+  .controls button:focus-visible { outline: 2px solid var(--intake-hi); outline-offset: 2px; }
+  .controls .ghost { color: var(--text2); background: transparent; }
+
+  .pop { animation: pop .5s cubic-bezier(.22,1,.36,1); }
+  @keyframes pop { 30% { transform: scale(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .pop { animation: none; } .controls button { transition: none; } }
+</style>
+</head>
+<body>
+
+<p class="note"><b>Intake · ration bar.</b> One bar, three macros, measured in calories toward
+<b>3,070 kcal</b> (moderately active, Mifflin-St Jeor at 208 lb, 6'2", 28). Protein fills first and must
+cross its <b>floor (187 g)</b>. Fat comes next, up to its <b>cap (104 g)</b>. Carbs fill the gap. Each cell
+is 100 kcal. Tap meals to log them.</p>
+
+<div class="widget protocol" id="w1">
+  <div class="notches" id="n1" style="top:83px"></div>
+  <div class="head">
+    <div>
+      <div class="label">Intake · today</div>
+      <div class="kcal"><span data-k="eaten">0</span> <small>/ 3,070 kcal</small></div>
+    </div>
+    <div class="left" data-k="left">3,070 unspent</div>
+  </div>
+  <div class="bar" id="b1"></div>
+  <div class="rows" id="r1"></div>
+</div>
+
+<div class="widget island" id="w2">
+  <div class="notches" id="n2" style="top:86px"></div>
+  <div class="head">
+    <div>
+      <div class="label">RATIONS</div>
+      <div class="kcal"><span data-k="eaten">0</span> <small>/ 3070</small></div>
+    </div>
+    <div class="left" data-k="left">3070 LEFT</div>
+  </div>
+  <div class="bar" id="b2"></div>
+  <div class="rows" id="r2"></div>
+</div>
+
+<div class="controls">
+  <button data-meal="0">+ Eggs, toast</button>
+  <button data-meal="1">+ Chicken rice bowl</button>
+  <button data-meal="2">+ Protein shake</button>
+  <button data-meal="3">+ Pizza, 3 slices</button>
+  <button data-meal="4">+ Cheese, nuts</button>
+  <button class="ghost" id="reset">Reset day</button>
+</div>
+
+<script>
+const GOAL = 3070, P_FLOOR = 187, F_CAP = 104, CELL = 100;
+const MEALS = [
+  { p: 32, c: 45, f: 22 },   // eggs, toast
+  { p: 55, c: 80, f: 12 },   // chicken rice bowl
+  { p: 40, c: 8,  f: 3  },   // protein shake
+  { p: 36, c: 105, f: 39 },  // pizza
+  { p: 18, c: 10, f: 38 },   // cheese, nuts
+];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let day = { p: 0, c: 0, f: 0 };
+let shown = { ...day };
+
+// Web Audio ticks: synthesized, master gain 0.15, armed on the first tap.
+let ac = null;
+function tick(i, warn) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = warn ? 'square' : 'triangle';
+  o.frequency.value = warn ? 140 : 420 + i * 18;
+  g.gain.setValueAtTime(0.15 * 0.5, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.06);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.07);
+}
+
+const fmt = (n, sep) => sep ? Math.round(n).toLocaleString('en-US') : String(Math.round(n));
+
+function render(s, crossed) {
+  const pk = s.p * 4, fk = s.f * 9, ck = s.c * 4, eaten = pk + fk + ck;
+  const scale = Math.max(GOAL, eaten);           // overflow widens the scale, never hides
+  const pct = k => (k / scale * 100) + '%';
+  const overK = Math.max(0, eaten - GOAL);
+
+  [['w1','b1','n1','r1',true], ['w2','b2','n2','r2',false]].forEach(([w, b, n, r, sep]) => {
+    const W = document.getElementById(w), B = document.getElementById(b);
+    B.style.setProperty('--cw', (CELL / scale * B.clientWidth) + 'px');
+    // carbs that spill past the goal render as the overflow segment
+    const cIn = Math.max(0, ck - overK);
+    B.innerHTML =
+      `<div class="seg p" style="width:${pct(pk)}"></div>` +
+      `<div class="seg f" style="width:${pct(fk)}"></div>` +
+      `<div class="seg c" style="width:${pct(cIn)}"></div>` +
+      (overK ? `<div class="seg over" style="width:${pct(Math.min(overK, ck) + Math.max(0, overK - ck))}"></div>` : '');
+
+    const floorMet = s.p >= P_FLOOR, capHit = s.f > F_CAP;
+    document.getElementById(n).innerHTML =
+      `<div class="notch floor${floorMet ? ' met' : ''}" style="left:${pct(P_FLOOR * 4)}"></div>` +
+      (s.p > 0 || s.f > 0 ? `<div class="notch cap${capHit ? ' hit' : ''}" style="left:${pct(pk + F_CAP * 9)}"></div>` : '') +
+      `<div class="notch goal" style="left:${pct(GOAL)}"></div>`;
+
+    W.querySelector('[data-k="eaten"]').textContent = fmt(eaten, sep);
+    const left = W.querySelector('[data-k="left"]');
+    left.textContent = eaten > GOAL ? `${fmt(eaten - GOAL, sep)} over` : (sep ? `${fmt(GOAL - eaten, sep)} unspent` : `${fmt(GOAL - eaten)} LEFT`);
+    left.classList.toggle('state-warn', eaten > GOAL);
+
+    const pS = floorMet ? ['floor held', 'state-ok'] : [`${fmt(P_FLOOR - s.p)} g below floor`, ''];
+    const fS = capHit ? [`${fmt(s.f - F_CAP)} g past cap`, 'state-warn'] : [`${fmt(F_CAP - s.f)} g under cap`, ''];
+    const cS = eaten > GOAL ? ['the gap is closed', 'state-warn'] : ['fills the gap', ''];
+    document.getElementById(r).innerHTML = [
+      ['p', 'Protein', `${fmt(s.p)} / ${P_FLOOR} g`, pS],
+      ['f', 'Fat', `${fmt(s.f)} / ${F_CAP} g`, fS],
+      ['c', 'Carbs', `${fmt(s.c)} g`, cS],
+    ].map(([k, name, val, [sub, cls]]) =>
+      `<span class="sw" style="background:var(--${k})"></span><span class="k">${name}</span><span class="v">${val}</span>` +
+      `<span></span><span class="s ${cls}">${sub}</span>`).join('');
+
+    if (crossed && !reduced) W.querySelector('.kcal').classList.add('pop');
+  });
+}
+
+function animateTo(target) {
+  const from = { ...shown }, t0 = performance.now(), ms = reduced ? 0 : 700;
+  const fromK = from.p * 4 + from.f * 9 + from.c * 4;
+  let lastCell = Math.floor(fromK / CELL);
+  document.querySelectorAll('.kcal').forEach(k => k.classList.remove('pop'));
+  (function frame(t) {
+    const q = ms ? Math.min(1, (t - t0) / ms) : 1;
+    const e = 1 - Math.pow(1 - q, 4);            // ease-out-quart
+    shown = { p: from.p + (target.p - from.p) * e, c: from.c + (target.c - from.c) * e, f: from.f + (target.f - from.f) * e };
+    const k = shown.p * 4 + shown.f * 9 + shown.c * 4, cell = Math.floor(k / CELL);
+    if (cell > lastCell) { tick(cell % 24, k > GOAL); lastCell = cell; }
+    render(shown, q === 1);
+    if (q < 1) requestAnimationFrame(frame);
+  })(t0);
+}
+
+document.querySelectorAll('[data-meal]').forEach(btn => btn.addEventListener('click', () => {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  const m = MEALS[+btn.dataset.meal];
+  day = { p: day.p + m.p, c: day.c + m.c, f: day.f + m.f };
+  animateTo(day);
+}));
+document.getElementById('reset').addEventListener('click', () => { day = { p: 0, c: 0, f: 0 }; animateTo(day); });
+
+// open on a mid-day example: 140 P, 230 C, 75 F
+day = { p: 140, c: 230, f: 75 }; shown = { ...day };
+render(day, false);
+addEventListener('resize', () => render(shown, false));
+</script>
+</body>
+</html>
